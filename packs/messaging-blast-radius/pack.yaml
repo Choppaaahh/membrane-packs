@@ -1,0 +1,7 @@
+name: messaging-blast-radius
+version: 0.1.0
+summary: Caps the blast radius of agent-originated SMS/messages — destination allowlist, per-call cap, rate limit.
+targets:
+  - lasso-mcp-gateway (lasso/plugin.py)
+  - opa (opa/policy.rego)
+semantics: Honest scope — governs the agent path through the gateway; pair with provider-side controls.
